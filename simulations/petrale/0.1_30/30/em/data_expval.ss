@@ -5,7 +5,7 @@
 #_User_info_available_at:https://vlab.noaa.gov/group/stock-synthesis
 #_Source_code_at:_https://github.com/nmfs-ost/ss3-source-code
 
-#_Start_time: Thu Jul 30 13:56:54 2026
+#_Start_time: Fri Nov 27 12:02:10 2026
 #_expected_values
 #C data file created using the SS_writedat function in the R package r4ss
 #C should work with SS version:

@@ -43,6 +43,14 @@ cod.env$ctllist$Q_parms['LnQ_base_env(3)', 'INIT'] <- 1
 cod$dat <- cod.env$datlist
 cod$ctl <- cod.env$ctllist
 
+# starter file changes
+cod$start$F_report_units <- 3 # report F as sum of F so you can implement FMSY
+
+# forecast file changes
+# effectively eliminate downward arm of HCR, always fish at FMSY
+cod$fore$BforconstantF <- 0.01
+cod$fore$BfornoF <- 0.005
+cod$fore$Forecast <- 2
 SS_write(cod, 'inst/extdata/models/Cod/OM', overwrite = TRUE)
 ss3sim::create_em(dir_in = 'inst/extdata/models/Cod/OM', 
                   dir_out = 'inst/extdata/models/Cod/EM')

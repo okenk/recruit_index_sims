@@ -13,15 +13,32 @@ mod <- SS_read('inst/extdata/models/petrale/OM')
 
 # forecast modifications
 mod$fore$Do_West_Coast_gfish_rebuilder_output <- 0
-mod$dat$endyr <- 2034 # run OM through end of forecast
+mod$fore$Bmark_years[which(mod$fore$Bmark_years == 1876)] <- -999 # -999 = start year
+mod$fore$Bmark_years[which(mod$fore$Bmark_years == 2022)] <- 0 # 0 = end year
+# effectively eliminate downward arm of HCR, always fish at FMSY
+mod$fore$BforconstantF <- 0.01
+mod$fore$BfornoF <- 0.005
+mod$fore$Forecast <- 2 # forecast based on FMSY (was FSPR)
+mod$fore$Flimitfraction <- 1 # set buffer = 1
+mod$fore$Flimitfraction_m <- NULL # get rid of time-varying buffer
+mod$fore$FirstYear_for_caps_and_allocations <- 2023
+mod$fore$Do_West_Coast_gfish_rebuilder_output <- 0
+mod$fore$vals_fleet_relative_f$`Relative F` <- c(0.85, 0.15) # reflective of recent fishery
+mod$fore$InputBasis
 
 # starter modifications
 mod$start$last_estimation_phase <- 0
 mod$start$N_bootstraps <- 3
 mod$start$F_age_range <- NULL
 mod$start$ctlfile <- 'petrale.ctl'
+mod$start$F_report_units <- 3 # report F as sum of F so you can implement FMSY
 
-# control modifications
+# data and control modifications
+# start model in 1923, few catches before then
+# Runs for 100 yrs (like cod)
+mod$dat$styr <- 1923
+mod$dat$endyr <- 2034 # run OM through end of forecast
+
 mod$ctl$do_recdev <- 1
 mod$ctl$MainRdevYrFirst <- mod$dat$styr
 mod$ctl$MainRdevYrLast <- mod$dat$endyr
@@ -49,11 +66,6 @@ mod$ctl$Variance_adjustment_list <- mod$ctl$Variance_adjustment_list[-(1:nrow(mo
 #   dplyr::filter(FltSvy == 4) |>
 #   dplyr::select(Yr:Nsamp)
 
-# start model in 1923, few catches before then
-# Runs for 100 yrs (like cod)
-mod$dat$styr <- 1923
-mod$fore$Bmark_years[which(mod$fore$Bmark_years == 1876)] <- -999 # -999 = start year
-mod$fore$Bmark_years[which(mod$fore$Bmark_years == 2022)] <- 0 # 0 = end year
 
 # get rid of discards, they are low
 mod$ctl$size_selex_types$Discard <- 0
@@ -118,19 +130,9 @@ mod$dat$agecomp <- filter(mod$dat$agecomp, Gender != 2) |>
   mutate(Gender = 0) |>
   select(-(m1:m17))
 
-# prepare data file for sampling CAAL data
-# agecomp <- mod$dat$agecomp
-# 
-# agecomp_long <- expand.grid(Yr = unique(agecomp$Yr[agecomp$Lbin_hi > 0]),
-#             Lbin_hi = seq(12, 62, by = 2)) |> 
-#   dplyr::mutate(FltSvy = 4, Part = 0, Ageerr = 2, Lbin_lo = Lbin_hi, Nsamp = 1,
-#                 Gender = 0, f1 = 1) |>
-#   dplyr::arrange(Yr) |> 
-#   full_join(agecomp) |> 
-#   purrr::map(tidyr::replace_na, replace = 0) |> 
-#   as_tibble()
-# 
-# mod$dat$agecomp <- agecomp_long[,names(agecomp)] |> as.data.frame() 
+# filter out old catch so this will run
+mod$dat$catch <- mod$dat$catch |> dplyr::filter(year >= mod$dat$styr)
+
 
 SS_write(mod, 'inst/extdata/models/petrale/OM', overwrite = TRUE)
 

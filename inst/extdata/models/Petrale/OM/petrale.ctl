@@ -84,7 +84,7 @@
   0	 0	      0	  0	   0	0	-99	0	0	0	0	0	0	0	#_SR_autocorr
 #_no timevary SR parameters
 1 #do_recdev:  0=none; 1=devvector (R=F(SSB)+dev); 2=deviations (R=F(SSB)+dev); 3=deviations (R=R0*dev; dev2=R-f(SSB)); 4=like 3 with sum(dev2) adding penalty
-1876 # first year of main recr_devs; early devs can preceed this era
+1923 # first year of main recr_devs; early devs can preceed this era
 2034 # last year of main recr_devs; forecast devs start in following year
 1 #_recdev phase
 1 # (0/1) to read 13 advanced options
@@ -115,7 +115,7 @@
 #_overall start F value; overall phase; N detailed inputs to read
 0.2 1 1 #_F_setup
 #_fleet	yr	seas	Fvalue	se	phase
-1	1876	1	5e-05	1e-05	-1	#_1
+1	1923	1	5e-05	1e-05	-1	#_1
 #
 #_initial_F_parms; count = 0
 #

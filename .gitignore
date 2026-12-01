@@ -35,10 +35,15 @@ simulations/**
 !simulations/*/*/
 !simulations/*/*/*/
 
+!simulations/*/no.ind/1/
 !simulations/*/no.ind/1/**
+!simulations/petrale/*_30/30/em/
 !simulations/petrale/*_30/30/em/**
+!simulations/cod/*_30/46/em/
 !simulations/cod/*_30/46/em/**
+!simulations/petrale/no.ind/30/om/
 !simulations/petrale/no.ind/30/om/**
+!simulations/cod/no.ind/46/om/
 !simulations/cod/no.ind/46/om/**
 
 **/bias_00/**

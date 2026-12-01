@@ -56,13 +56,13 @@ run_no_index_sims <- function(sim_dir, rec_flt_ind, nsim, do_bias) {
     mod$ctl$Q_parms <- mod$ctl$Q_parms[-grep('env', rownames(mod$ctl$Q_parms)),]
     
     # set forecast F to historic F
-    om_dat <- SS_readdat(file.path(sim_dir, 'no.ind', iter, "om", 'data_expval.ss'), 
-                         verbose = FALSE)
-    mod$fore$ForeCatch <- filter(om_dat$catch, year > (om_dat$endyr-12)) |>
-      rename(Year = year, Seas = seas, Fleet = fleet,
-             `Catch or F` = catch) |>
-      select(-catch_se)
-    mod$fore$FirstYear_for_caps_and_allocations <- om_dat$endyr + 1
+  #  om_dat <- SS_readdat(file.path(sim_dir, 'no.ind', iter, "om", 'data_expval.ss'), 
+  #                       verbose = FALSE)
+  #  mod$fore$ForeCatch <- filter(om_dat$catch, year > (om_dat$endyr-12)) |>
+  #    rename(Year = year, Seas = seas, Fleet = fleet,
+  #           `Catch or F` = catch) |>
+  #    select(-catch_se)
+  #  mod$fore$FirstYear_for_caps_and_allocations <- om_dat$endyr + 1
     
     # write model and run
     suppressWarnings(
@@ -102,14 +102,15 @@ run_index_sims <- function(sim_dir, rec_flt_ind, nsim, do_bias,
     rec_yrs <- mod$dat$end - (max(rec_ind_len) - 1):0
 
     # set forecast F to historic F
+ #   mod$fore$ForeCatch <- filter(om_dat$catch, year > (om_dat$endyr-12)) |>
+ #     rename(Year = year, Seas = seas, Fleet = fleet,
+ #            `Catch or F` = catch) |>
+ #     select(-catch_se)
+ #   mod$fore$FirstYear_for_caps_and_allocations <- om_dat$endyr + 1
+    
     om_dat <- SS_readdat(file.path(sim_dir, 'base', iter, "om", 'data_expval.ss'), 
                          verbose = FALSE)
-    mod$fore$ForeCatch <- filter(om_dat$catch, year > (om_dat$endyr-12)) |>
-      rename(Year = year, Seas = seas, Fleet = fleet,
-             `Catch or F` = catch) |>
-      select(-catch_se)
-    mod$fore$FirstYear_for_caps_and_allocations <- om_dat$endyr + 1
-    
+
     seed <- sample(100000000, 1)
     # now sample survey index across new SDs
     purrr::walk(sd_seq, \(s.d) {

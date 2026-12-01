@@ -14,6 +14,10 @@ if(Sys.info()['sysname'] == 'Linux'){
 }
 
 # set up simulation -----------------------------------------
+# calculate FMSY
+r4ss::run('inst/extdata/models/petrale/om', extras = '-stopph 0 -nohess', exe = exe_loc, show_in_console = TRUE)
+out <- SS_output('inst/extdata/models/petrale/om', verbose = FALSE, printstats = FALSE)
+FMSY <- out$derived_quants |> filter(Label == 'annF_MSY') |> pull(Value)
 
 out <- SS_output('inst/extdata/models/petrale/production', printstats = FALSE, verbose = FALSE)
 prod_mod <- SS_read('inst/extdata/models/petrale/production')
@@ -35,9 +39,9 @@ df$cf.years.1 <- '1923:2034'
 df$cf.years.2 <- '1923:2034'
 # df$cf.fvals.1 <- 'c(rep(0, 15), seq(0, 0.5, length.out = 40), rep(0.5, 30), rep(0.3, 15))'
 # df$cf.fvals.2 <- 'c(rep(0, 20), rep(0.15, 80))'
-df$cf.fvals.1 <- c('c(NULL', out$exploitation$North[out$exploitation$Yr %in% 1923:2022], rep(0.3, 12), ')') |> 
+df$cf.fvals.1 <- c('c(NULL', out$exploitation$North[out$exploitation$Yr %in% 1923:2022], rep(FMSY * 0.85, 12), ')') |> 
   stringr::str_flatten_comma(last = '')
-df$cf.fvals.2 <- c('c(NULL', out$exploitation$South[out$exploitation$Yr %in% 1923:2022], rep(0.05, 12), ')') |> 
+df$cf.fvals.2 <- c('c(NULL', out$exploitation$South[out$exploitation$Yr %in% 1923:2022], rep(FMSY * 0.15, 12), ')') |> 
   stringr::str_flatten_comma(last = '')
 
 #### fishery dependent lengths
@@ -133,7 +137,7 @@ registerDoParallel(cl)
 tictoc::tic()
 scname <- run_ss3sim(iterations = 1:nsim, simdf = df, extras = '-stopph 0 -nohess', 
                      parallel = TRUE, parallel_iterations = TRUE,
-                     # parallel = FALSE, parallel_iterations = FALSE,
+                    # parallel = FALSE, parallel_iterations = FALSE,
                      scenarios = file.path(sim_dir, 'base'))
 
 tictoc::toc()
@@ -260,17 +264,18 @@ source('R/cod_OM.R')
 
 # Fix M ------------------------------------------------
 
+n_rec_yrs <- 10
+
 # copy OM runs
 sim_dir <- file.path('simulations', 'petrale_fix_M')
 dir.create(sim_dir)
-file.copy(from = file.path('simulations', 'petrale', 'base'),#c('base', 'no.ind')),
+file.copy(from = file.path('simulations', 'petrale', 'base'),
           to = sim_dir, recursive = TRUE)
 
 sd_seq <- c(0.05, 0.1, 0.2, 0.3, 0.5)
-nsim <- 100
 
 # get true M
-OM_inputs <- SS_read('simulations/petrale/no.ind/1/om')
+OM_inputs <- SS_read('inst/extdata/models/Petrale/OM')
 true_M <- OM_inputs$ctl$MG_parms['NatM_p_1_Fem_GP_1', 'INIT']
 
 # fix M in EM ctl files
@@ -280,6 +285,7 @@ list.dirs(sim_dir) |>
   purrr::walk(\(dir) {
     inputs <- SS_read(dir)
     inputs$ctl$MG_parms['NatM_p_1_Fem_GP_1', 'INIT'] <- true_M
+    inputs$ctl$MG_parms['NatM_p_1_Fem_GP_1', 'PHASE'] <- -99
     SS_write(inputs, dir, overwrite = TRUE)
   })
 
@@ -291,12 +297,27 @@ run_no_index_sims(sim_dir = sim_dir,
                   nsim = nsim, 
                   do_bias = TRUE)
 
-run_index_sims(sim_dir = sim_dir,
-               rec_flt_ind = rec_flt_ind, 
-               nsim = nsim, 
-               do_bias = TRUE, 
-               sd_seq = sd_seq,
-               rec_ind_len = 10)
+purrr::walk(sd_seq, \(s.d) {
+    purrr::walk(rec_ind_len, \(len) 
+                dir.create(file.path(sim_dir, paste(s.d, len, sep = '_'))))
+})
+
+furrr::future_walk(1:nsim, \(iter) {
+  purrr::walk(sd_seq, \(s.d) {
+    # hacky way to use run_iter function
+    # read in data file from a model that contains the index I want to use
+    # do not want to re-sample the index
+    tmp_dat <- SS_readdat(file.path('simulations', 'petrale', paste(s.d, n_rec_yrs, sep = '_'), iter, 'em', 'ss3.dat'))
+
+    # now read in model with M fixed
+    mod <- SS_read(file.path(sim_dir, 'base', iter, 'em'))
+
+    rec_yrs <- mod$dat$end - (n_rec_yrs - 1):0
+
+    # and run
+    run_iter(iter = iter, sim_dir = sim_dir, s.d = s.d, rec_yrs = rec_yrs, mod = mod, 
+      tmp_dat = tmp_dat, do_bias = FALSE)
+})})
 
 tictoc::tic()
 plan(sequential, split = TRUE)

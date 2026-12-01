@@ -1,7 +1,7 @@
 #C starter file written by R function SS_writestarter
 #C rerun model to get more complete formatting in starter.ss_new
 #C should work with SS version: 3.30
-#C file write time: 2026-07-31 03:22:36.166093
+#C file write time: 2026-11-29 17:58:52.259315
 #
 ss3.dat #_datfile
 om.ctl #_ctlfile
@@ -27,7 +27,7 @@ om.ctl #_ctlfile
 1 #_depl_basis
 1 #_depl_denom_frac
 4 #_SPR_basis
-1 #_F_report_units
+3 #_F_report_units
 0 #_F_report_basis
 0 #_MCMC_output_detail
 0 #_ALK_tolerance

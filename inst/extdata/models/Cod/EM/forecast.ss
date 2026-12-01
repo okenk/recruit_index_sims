@@ -1,7 +1,7 @@
 #C forecast file written by R function SS_writeforecast
 #C rerun model to get more complete formatting in forecast.ss_new
 #C should work with SS version: 3.3
-#C file write time: 2024-03-03 03:44:10.837815
+#C file write time: 2026-11-24 13:53:49.318604
 #
 1 #_benchmarks
 2 #_MSY
@@ -10,15 +10,15 @@
 #_Bmark_years: beg_bio, end_bio, beg_selex, end_selex, beg_relF, end_relF,  beg_recr_dist, end_recr_dist, beg_SRparm, end_SRparm (enter actual year, or values of 0 or -integer to be rel. endyr)
 0 0 0 0 0 0 -999 0 -999 0
 1 #_Bmark_relF_Basis
-4 #_Forecast
+2 #_Forecast
 1 #_Nforecastyrs
 0 #_F_scalar
 #_Fcast_years:  beg_selex, end_selex, beg_relF, end_relF, beg_recruits, end_recruits (enter actual year, or values of 0 or -integer to be rel. endyr)
 0 0 0 0 -999 0
 0 #_Fcast_selex
 2 #_ControlRuleMethod
-0.4 #_BforconstantF
-0.01 #_BfornoF
+0.01 #_BforconstantF
+0.005 #_BfornoF
 1 #_Flimitfraction
 3 #_N_forecast_loops
 3 #_First_forecast_loop_with_stochastic_recruitment

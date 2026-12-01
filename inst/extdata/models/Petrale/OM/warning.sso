@@ -1,0 +1,8 @@
+Warning 1 : catch is 0.0 in endyr; this can cause problem in the benchmark and forecast calculations. 
+Note 1 Information: Max data length bin: 62  < max pop len bins: 78; so will accumulate larger pop len bins
+Warning 2 : fleet: 1 lencomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 65
+Warning 3 Adjustment: Fleet: 1  agecomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 89
+Warning 4 : fleet: 2 lencomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 54
+Warning 5 Adjustment: Fleet: 2  agecomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 37
+Note 2 Information: A revised protocol for the Fcast_yr specification is available and recommended.
+ 5 warnings  and 2 notes 

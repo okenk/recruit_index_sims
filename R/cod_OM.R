@@ -16,6 +16,10 @@ if(Sys.info()['sysname'] == 'Linux'){
 
 
 # simulate OM and 1st EM scenario -----------------------------------------
+# calculate FMSY
+r4ss::run('inst/extdata/models/cod/om', extras = '-stopph 0 -nohess', exe = exe_loc, show_in_console = TRUE)
+out <- SS_output('inst/extdata/models/cod/om', verbose = FALSE, printstats = FALSE)
+FMSY <- out$derived_quants |> filter(Label == 'annF_MSY') |> pull(Value)
 
 df <- setup_scenarios_defaults()
 
@@ -33,7 +37,7 @@ df$si.seas.3 <- 1
 # last 12 yrs of data are forecast
 df$ce.forecast_num <- 12
 df$cf.years.1 <- '26:112'
-df$cf.fvals.1 <- 'rep(0.1052, 87)'
+df$cf.fvals.1 <- paste0('c(rep(0.1052, 75), rep(', FMSY, ', 12))')
 
 # model location, etc.
 df$om_dir <- 'inst/extdata/models/Cod/OM'
