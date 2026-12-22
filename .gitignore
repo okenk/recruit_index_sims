@@ -34,7 +34,6 @@ simulations/**
 !simulations/*/
 !simulations/*/*/
 !simulations/*/*/*/
-
 !simulations/*/no.ind/1/
 !simulations/*/no.ind/1/**
 !simulations/petrale/*_30/30/em/
@@ -45,6 +44,7 @@ simulations/**
 !simulations/petrale/no.ind/30/om/**
 !simulations/cod/no.ind/46/om/
 !simulations/cod/no.ind/46/om/**
+!simulations/petrale_fix_M/*.csv
 
 **/bias_00/**
 
